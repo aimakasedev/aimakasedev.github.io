@@ -1,0 +1,70 @@
+# ゲームのサイトを公開する。
+#
+# 枝（ブランチ）は2つ：
+#   main … 今公開しているゲーム
+#   next … 次の土曜に公開するゲーム（Claude が1週間かけて作る）
+#
+# いつ公開されるか：
+#   - 毎週土曜の 18:50 ごろ（日本時間）… next を main に進めて公開する
+#     （GitHub が混んでいると数分〜十数分遅れることがあるので、19:05 ごろにもう一度動かす。
+#       2回目は、もう公開済みなら同じものを出し直すだけ）
+#   - main に直接送ったとき … すぐ公開する（バグ修正の番外編用）
+#   - GitHub の「Actions」画面で手動で動かしたとき … next を main に進めて今すぐ公開する
+name: 公開
+
+on:
+  schedule:
+    # GitHub の時刻は世界標準時（日本時間より9時間遅い）。土曜 9:50 と 10:05 ＝ 日本時間の土曜 18:50 と 19:05
+    - cron: '50 9 * * 6'
+    - cron: '5 10 * * 6'
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # next を main に進めるため
+  pages: write      # サイトを公開するため
+  id-token: write   # 公開の手続きに必要
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: main を取り出す
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: next を main に進める（土曜の自動公開と手動公開のときだけ）
+        if: github.event_name != 'push'
+        run: |
+          if ! git ls-remote --exit-code --heads origin next > /dev/null; then
+            echo "next がないので、今の main をそのまま公開します"
+            exit 0
+          fi
+          git fetch origin next
+          if git merge-base --is-ancestor origin/next HEAD; then
+            echo "next の中身はもう main に入っています"
+          else
+            # main だけにある変更があると進められない。そのときは止めて知らせる
+            git merge --ff-only origin/next
+            git push origin HEAD:main
+            echo "next を main に進めました"
+          fi
+
+      - name: 公開するファイルをまとめる
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+
+      - name: 公開する
+        id: deploy
+        uses: actions/deploy-pages@v5
