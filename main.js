@@ -6,7 +6,10 @@
   var game = new AimakaseGame.Game();
   var audio = new AimakaseAudio.LivePlayer();
   var soundButton = document.getElementById('sound');
+  var counter = window.AimakaseCounter;
   var w = 0, h = 0;
+
+  counter.pageview();
 
   function resize() {
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -24,6 +27,7 @@
     audio.start();   // ブラウザの決まりで、音は最初のタップのあとから鳴らせる
     game.tap();
     audio.tap();
+    counter.play();
   });
 
   soundButton.addEventListener('click', function () {
