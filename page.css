@@ -84,3 +84,27 @@ th {
   font-weight: 700;
   text-decoration: none;
 }
+h3 {
+  margin: 20px 0 4px;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 24px;
+}
+.nav a {
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.nav a[aria-current="page"] {
+  border-color: #ff8a1f;
+  color: #ff8a1f;
+}
