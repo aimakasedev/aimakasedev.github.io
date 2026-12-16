@@ -7,4 +7,4 @@ TikTokのコメントで中身が決まっていく、ブラウザゲームで�
 - 回ごとの状態は、タグ（`ep001` など）で残しています。
 - 訪問数とプレイ数だけを [GoatCounter](https://www.goatcounter.com/) で数えています。Cookie は使わず、遊ぶ人を見分ける情報は送りません。
 
-遊ぶ：https://aimakasedev.github.io/
+遊ぶ：https://aimakasedev.com/
